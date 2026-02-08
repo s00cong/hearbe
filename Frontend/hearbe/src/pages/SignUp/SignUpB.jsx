@@ -186,11 +186,9 @@ const SignUpB = () => {
     };
 
     const handleCardRegister = () => {
-        const today = new Date();
-        const issueDate = today.toISOString().split('T')[0];
         setCardData({
             ...cardForm,
-            issueDate
+            issueDate: '2024-01-01'
         });
         setShowCamera(false);
         setModalStep('camera');
