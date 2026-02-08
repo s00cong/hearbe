@@ -15,7 +15,10 @@ const ChangePasswordB = () => {
             Swal.fire({
                 icon: 'warning',
                 text: '비밀번호를 입력해주세요.',
-                confirmButtonText: '확인'
+                background: '#141C29',
+                color: '#FFF064',
+                confirmButtonColor: '#FFF064',
+                confirmButtonText: '<span style="color:#141C29">확인</span>'
             });
             return;
         }
@@ -23,7 +26,10 @@ const ChangePasswordB = () => {
             Swal.fire({
                 icon: 'warning',
                 text: '비밀번호는 숫자 6자리여야 합니다.',
-                confirmButtonText: '확인'
+                background: '#141C29',
+                color: '#FFF064',
+                confirmButtonColor: '#FFF064',
+                confirmButtonText: '<span style="color:#141C29">확인</span>'
             });
             return;
         }
@@ -31,7 +37,10 @@ const ChangePasswordB = () => {
             Swal.fire({
                 icon: 'warning',
                 text: '비밀번호가 일치하지 않습니다.',
-                confirmButtonText: '확인'
+                background: '#141C29',
+                color: '#FFF064',
+                confirmButtonColor: '#FFF064',
+                confirmButtonText: '<span style="color:#141C29">확인</span>'
             });
             return;
         }
@@ -42,7 +51,10 @@ const ChangePasswordB = () => {
                 Swal.fire({
                     icon: 'error',
                     text: '복지카드 인증이 필요합니다.',
-                    confirmButtonText: '확인'
+                    background: '#141C29',
+                    color: '#FFF064',
+                    confirmButtonColor: '#FFF064',
+                    confirmButtonText: '<span style="color:#141C29">확인</span>'
                 });
                 return;
             }
@@ -54,7 +66,10 @@ const ChangePasswordB = () => {
                 Swal.fire({
                     icon: 'success',
                     text: '비밀번호가 변경되었습니다.',
-                    confirmButtonText: '확인'
+                    background: '#141C29',
+                    color: '#FFF064',
+                    confirmButtonColor: '#FFF064',
+                    confirmButtonText: '<span style="color:#141C29">확인</span>'
                 });
                 navigate('/B/login');
                 return;
@@ -62,19 +77,25 @@ const ChangePasswordB = () => {
             Swal.fire({
                 icon: 'error',
                 text: response?.message || '비밀번호 변경에 실패했습니다.',
-                confirmButtonText: '확인'
+                background: '#141C29',
+                color: '#FFF064',
+                confirmButtonColor: '#FFF064',
+                confirmButtonText: '<span style="color:#141C29">확인</span>'
             });
         } catch (error) {
             Swal.fire({
                 icon: 'error',
                 text: error.message || '비밀번호 변경에 실패했습니다.',
-                confirmButtonText: '확인'
+                background: '#141C29',
+                color: '#FFF064',
+                confirmButtonColor: '#FFF064',
+                confirmButtonText: '<span style="color:#141C29">확인</span>'
             });
         }
     };
 
     return (
-        <div className="change-pw-container">
+        <div className="changepw-a-page-new">
             <img
                 src={logoA}
                 alt="Logo"

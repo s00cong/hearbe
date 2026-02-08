@@ -1,8 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useRef } from 'react';
 
-import MainLanding from '../pages/main/mainlanding';
-import BrandLanding from '../pages/brand/brandlanding';
+import MainLanding from '../pages/Main/MainLanding';
+import BrandLanding from '../pages/Brand/BrandLanding';
 import InitialSetup from '../pages/InitialSetup/InitialSetup';
 import Intro from '../pages/Intro/Intro';
 import AudioPage from '../pages/Audio/AudioPage';
@@ -50,12 +50,13 @@ function AppContent() {
 
   const handleModeSelect = (mode) => {
     setSelectedMode(mode);
+    const accessToken = localStorage.getItem('accessToken');
     if (mode === 'common') {
-      navigate('/C/login');
+      navigate(accessToken ? '/C/mall' : '/C/login');
     } else if (mode === 'sharing') {
       navigate('/S/join');
     } else if (mode === 'big') {
-      navigate('/B/login');
+      navigate(accessToken ? '/B/mall' : '/B/login');
     } else {
       navigate('/A');
     }
@@ -66,7 +67,7 @@ function AppContent() {
     setShowInitialSetup(false);
   };
 
-  if (showInitialSetup && location.pathname === '/main') {
+  if (showInitialSetup && (location.pathname === '/main' || location.pathname === '/intro' || location.pathname === '/')) {
     return <InitialSetup onComplete={handleSetupComplete} />;
   }
 

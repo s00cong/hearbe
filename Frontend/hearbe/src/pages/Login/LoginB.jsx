@@ -6,7 +6,7 @@ import logo from '../../assets/logoA.png';
 import { authAPI } from '../../services/authAPI';
 import './LoginB.css';
 
-const Login = () => {
+const LoginB = () => {
     const navigate = useNavigate();
     const [id, setId] = useState('');
     const [password, setPassword] = useState('');
@@ -58,7 +58,10 @@ const Login = () => {
                 Swal.fire({
                     icon: 'warning',
                     text: '아이디와 비밀번호를 입력해주세요.',
-                    confirmButtonText: '확인'
+                    background: '#141C29',
+                    color: '#FFF064',
+                    confirmButtonColor: '#FFF064',
+                    confirmButtonText: '<span style="color:#141C29">확인</span>'
                 });
             }
             return;
@@ -88,7 +91,10 @@ const Login = () => {
                 Swal.fire({
                     icon: 'error',
                     text: errorMessage.includes('존재') || errorMessage.includes('없') ? '회원가입이 필요합니다.' : errorMessage,
-                    confirmButtonText: '확인'
+                    background: '#141C29',
+                    color: '#FFF064',
+                    confirmButtonColor: '#FFF064',
+                    confirmButtonText: '<span style="color:#141C29">확인</span>'
                 });
             }
         } finally {
@@ -176,5 +182,5 @@ const Login = () => {
     );
 };
 
-export default Login;
+export default LoginB;
 

@@ -120,7 +120,7 @@ const MainLanding = ({ handleModeSelect, modeSelectionRef, onOpenSetup }) => {
                     <img
                         src={logoC} alt="HearBe"
                         className="h-16 md:h-20 object-contain cursor-pointer drop-shadow-sm"
-                        onClick={() => window.location.href = '/main'}
+                        onClick={() => navigate('/main')}
                     />
                     <div className="flex items-center gap-4">
                         {[

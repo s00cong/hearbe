@@ -230,8 +230,6 @@ export const authAPI = {
         }
     },
 
-
-
     refreshToken: async () => {
         try {
             const refreshToken = localStorage.getItem('refreshToken');
@@ -509,7 +507,6 @@ export const authAPI = {
         }
     }
 };
-
 
 if (import.meta.env.DEV) {
     window.authAPI = authAPI;

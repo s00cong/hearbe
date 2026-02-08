@@ -10,7 +10,7 @@ import { authAPI } from '../../services/authAPI';
 import Swal from 'sweetalert2';
 import './SelectMallB.css';
 
-const SelectMall = () => {
+const SelectMallB = () => {
     const navigate = useNavigate();
 
     const malls = [
@@ -30,7 +30,13 @@ const SelectMall = () => {
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: '로그아웃',
-            cancelButtonText: '취소'
+            cancelButtonText: '취소',
+            background: '#141C29',
+            color: '#FFF064',
+            confirmButtonColor: '#FFF064',
+            cancelButtonColor: 'transparent',
+            confirmButtonText: '<span style="color:#141C29">로그아웃</span>',
+            cancelButtonText: '<span style="color:#FFF064">취소</span>'
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
@@ -100,4 +106,4 @@ const SelectMall = () => {
     );
 };
 
-export default SelectMall;
+export default SelectMallB;
