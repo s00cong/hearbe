@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, WebSocket
+from fastapi.middleware.cors import CORSMiddleware
 
 from core.config import get_config, setup_logging
 from core.event_bus import event_bus, EventType, publish
@@ -102,6 +103,15 @@ class AIServer:
 
         logger.info("All services initialized")
 
+    async def _warmup_ocr(self):
+        """OCR 모델을 백그라운드에서 미리 로드"""
+        try:
+            from services.summarizer import get_ocr_integrator
+            integrator = get_ocr_integrator()
+            await integrator.warmup()
+        except Exception as e:
+            logger.warning(f"OCR warmup skipped: {e}")
+
     async def shutdown_services(self):
         """모든 서비스 종료"""
         logger.info("Shutting down services...")
@@ -146,6 +156,9 @@ class AIServer:
             await publish(EventType.SERVER_STARTED, source="main")
             logger.info("AI Server started")
 
+            # OCR 모델 백그라운드 사전 로딩
+            asyncio.create_task(self._warmup_ocr())
+
             yield
 
             # Shutdown
@@ -160,6 +173,19 @@ class AIServer:
             version="1.0.0",
             lifespan=lifespan,
             debug=self.config.server.debug
+        )
+
+        origins = [
+            origin.strip()
+            for origin in self.config.server.cors_origins.split(",")
+            if origin.strip()
+        ] or ["*"]
+        self.app.add_middleware(
+            CORSMiddleware,
+            allow_origins=origins,
+            allow_credentials=True,
+            allow_methods=["*"],
+            allow_headers=["*"],
         )
 
         # HTTP 라우터 등록
