@@ -1,8 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useRef } from 'react';
 
-import MainLanding from '../pages/MainLanding';
-import BrandLanding from '../pages/BrandLanding';
+import MainLanding from '../pages/main/mainlanding';
+import BrandLanding from '../pages/brand/brandlanding';
 import InitialSetup from '../pages/InitialSetup/InitialSetup';
 import Intro from '../pages/Intro/Intro';
 import AudioPage from '../pages/Audio/AudioPage';
@@ -251,7 +251,7 @@ function AppContent() {
         path="/C/member-info"
         element={
           <MemberInfoC
-            onBack={() => navigate('/C/mypage')}
+            onBack={() => navigate('/C/mall')}
             onHome={() => navigate('/C/mall')}
             onCart={() => navigate('/C/cart')}
             onMyPage={() => navigate('/C/member-info')}

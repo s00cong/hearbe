@@ -22,7 +22,7 @@ const STEPS = [
         duration: 4000,
     },
     {
-        title: "검색부터 결제까지, HearBe와 함께",
+        title: "HearBe와 함께 시작",
         desc: "모든 과정을 친절한 음성으로 안내하여 스스로 완성하는 쇼핑을 지원합니다.",
         audioSrc: introAudio3,
         duration: 4000,
@@ -150,7 +150,7 @@ export default function Intro() {
     return (
         <div className="intro-container">
             <button className="skip-btn cursor-pointer" onClick={() => navigate('/guide')}>
-                건너뛰기
+                skip
             </button>
 
             <AnimatePresence>
