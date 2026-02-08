@@ -21,13 +21,13 @@ const WaveBackground = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <svg className="absolute left-0 w-[200%] h-full opacity-[0.03] animate-wave" viewBox="0 0 1000 1000" preserveAspectRatio="none">
             <path d="M0,500 C150,400 350,600 500,500 C650,400 850,600 1000,500 L1000,1000 L0,1000 Z" fill="url(#wave-gradient)" />
+            <defs>
+                <linearGradient id="wave-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#7C3AED" />
+                    <stop offset="100%" stopColor="#3B82F6" />
+                </linearGradient>
+            </defs>
         </svg>
-        <defs>
-            <linearGradient id="wave-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#7C3AED" />
-                <stop offset="100%" stopColor="#3B82F6" />
-            </linearGradient>
-        </defs>
     </div>
 );
 
