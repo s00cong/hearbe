@@ -141,6 +141,7 @@ export const authAPI = {
 
             const response = await fetch(`${API_BASE_URL}/auth/login`, {
                 method: 'POST',
+                credentials: 'include', // HttpOnly 쿠키 수신을 위해 필요
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -318,6 +319,33 @@ export const authAPI = {
                 tokenManager.setAccessToken(data.data.accessToken);
             }
             // refreshToken은 백엔드에서 쿠키로 자동 갱신됨
+
+            // 사용자 정보도 복구 (프로필 API 호출)
+            try {
+                const profileResponse = await fetch(`${API_BASE_URL}/members/profile`, {
+                    method: 'GET',
+                    credentials: 'include',
+                    headers: {
+                        'Authorization': `Bearer ${tokenManager.getAccessToken()}`,
+                        'Content-Type': 'application/json'
+                    },
+                });
+
+                if (profileResponse.ok) {
+                    const profileData = await profileResponse.json();
+                    if (profileData.data) {
+                        userManager.setUserInfo({
+                            user_id: profileData.data.id || profileData.data.user_id,
+                            username: profileData.data.username || profileData.data.userId,
+                            user_name: profileData.data.username || profileData.data.name,
+                            userType: profileData.data.userType
+                        });
+                    }
+                }
+            } catch (profileError) {
+                console.warn('Failed to fetch user profile after token refresh:', profileError);
+                // 프로필 가져오기 실패해도 토큰 갱신은 성공으로 처리
+            }
 
             return data;
         } catch (error) {

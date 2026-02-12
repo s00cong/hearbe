@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { tokenManager } from '../utils/tokenManager';
 
 import MainLanding from '../pages/Main/MainLanding';
@@ -68,6 +68,35 @@ function AppContent() {
     setMicPermissionGranted(granted);
     setShowInitialSetup(false);
   };
+
+  // 앱 초기화 시 토큰 복구 시도
+  useEffect(() => {
+    const restoreSession = async () => {
+      console.log('[AppRouter] Checking session...');
+
+      // 메모리에 accessToken이 있으면 이미 로그인 상태
+      const currentToken = tokenManager.getAccessToken();
+      if (currentToken) {
+        console.log('[AppRouter] AccessToken already in memory, session active');
+        return;
+      }
+
+      console.log('[AppRouter] No accessToken in memory, attempting to restore from refreshToken cookie...');
+
+      // refreshToken 쿠키가 있는지 확인하기 위해 토큰 갱신 시도
+      try {
+        const { authAPI } = await import('../services/authAPI.js');
+        await authAPI.refreshToken();
+        const restoredToken = tokenManager.getAccessToken();
+        console.log('[AppRouter] ✅ Session restored from refreshToken cookie', restoredToken ? 'Token acquired' : 'Token missing!');
+      } catch (error) {
+        // refreshToken도 없거나 만료됨 - 로그인 필요
+        console.log('[AppRouter] ❌ No valid session found:', error.message);
+      }
+    };
+
+    restoreSession();
+  }, []);
 
   if (showInitialSetup && (location.pathname === '/main' || location.pathname === '/intro' || location.pathname === '/')) {
     return <InitialSetup onComplete={handleSetupComplete} />;

@@ -79,8 +79,8 @@ const MemberInfoB = () => {
             // 메모리에서 토큰과 사용자 정보 제거
             tokenManager.clearAccessToken();
             userManager.clearUserInfo();
-            // 쿠키에서 savedLoginId 제거
-            cookieManager.deleteCookie('savedLoginId');
+            // 쿠키에서 HBID 제거
+            cookieManager.deleteCookie('HBID');
             // 레거시 localStorage 제거
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');

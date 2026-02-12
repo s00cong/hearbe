@@ -163,8 +163,8 @@ const MemberInfoC = ({ onHome }) => {
             // 메모리에서 토큰과 사용자 정보 제거
             tokenManager.clearAccessToken();
             userManager.clearUserInfo();
-            // 쿠키에서 savedLoginId_C 제거
-            cookieManager.deleteCookie('savedLoginId_C');
+            // 쿠키에서 HBID_C 제거
+            cookieManager.deleteCookie('HBID_C');
             // 레거시 localStorage 제거
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');

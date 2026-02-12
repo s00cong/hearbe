@@ -19,6 +19,9 @@ const LoginB = () => {
 
     useEffect(() => {
         const checkAutoLogin = async () => {
+            // 레거시 쿠키 제거 (savedLoginId -> HBID로 변경됨)
+            // cookieManager.deleteCookie('savedLoginId');
+
             // 메모리에서 accessToken 확인
             const accessToken = tokenManager.getAccessToken();
 
@@ -28,7 +31,7 @@ const LoginB = () => {
             }
 
             // refreshToken은 HttpOnly 쿠키로 존재하므로 직접 확인 불가
-            // 대신 토큰 갱신 API를 시도해보고 성공하면 로그인 상태
+            // 대신 토큰 갱신 API를 시도해보고 성공하르면 로그인 상태
             try {
                 setIsLoading(true);
                 await authAPI.refreshToken();
@@ -43,7 +46,7 @@ const LoginB = () => {
             }
 
             // 3. 자동 로그인 실패 시 저장된 아이디만 불러오기 (쿠키에서)
-            const savedId = cookieManager.getCookie('savedLoginId');
+            const savedId = cookieManager.getCookie('HBID');
             if (savedId) {
                 setId(savedId);
                 setRememberLogin(true);
@@ -76,10 +79,10 @@ const LoginB = () => {
 
             // 로그인 유지 체크 여부에 따라 처리
             if (rememberLogin) {
-                cookieManager.setCookie('savedLoginId', loginId, 30); // 30일 동안 저장
+                cookieManager.setCookie('HBID', loginId, 30); // 30일 동안 저장
             } else {
                 // 로그인 유지를 체크하지 않으면 아이디 삭제
-                cookieManager.deleteCookie('savedLoginId');
+                cookieManager.deleteCookie('HBID');
             }
 
             // 보안을 위해 기존 저장된 비밀번호 삭제 (있을 경우)
