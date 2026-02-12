@@ -4,6 +4,9 @@ import { Store, LogOut, User } from 'lucide-react';
 import logoA from '../../assets/logoA.png';
 import { memberAPI } from '../../services/memberAPI';
 import { authAPI } from '../../services/authAPI';
+import { userManager } from '../../utils/userManager';
+import { tokenManager } from '../../utils/tokenManager';
+import { cookieManager } from '../../utils/cookieManager';
 import './MemberInfoB.css';
 
 const MemberInfoB = () => {
@@ -73,6 +76,12 @@ const MemberInfoB = () => {
         } catch (err) {
             console.warn('Logout failed:', err);
         } finally {
+            // 메모리에서 토큰과 사용자 정보 제거
+            tokenManager.clearAccessToken();
+            userManager.clearUserInfo();
+            // 쿠키에서 savedLoginId 제거
+            cookieManager.deleteCookie('savedLoginId');
+            // 레거시 localStorage 제거
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('savedLoginId');
@@ -218,7 +227,7 @@ const MemberInfoB = () => {
                                             <span className="member-label">아이디</span>
                                         </div>
                                         <div className="member-col-right">
-                                            <span className="member-value">{localStorage.getItem('username') || '-'}</span>
+                                            <span className="member-value">{userManager.getUsername() || '-'}</span>
                                         </div>
                                     </div>
                                     <div className="member-info-row">

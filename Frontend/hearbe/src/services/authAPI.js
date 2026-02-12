@@ -1,4 +1,7 @@
 ﻿import { apiClient } from './apiClient.js';
+import { tokenManager } from '../utils/tokenManager.js';
+import { userManager } from '../utils/userManager.js';
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 const OCR_WELFARE_CARD_URL = import.meta.env.VITE_OCR_WELFARE_CARD_URL || 'https://jhserver.shop/api/v1/ocr/welfare-card';
 
@@ -160,24 +163,19 @@ export const authAPI = {
             }
 
             if (data.data && data.data.accessToken) {
-                localStorage.setItem('accessToken', data.data.accessToken);
+                tokenManager.setAccessToken(data.data.accessToken);
             }
-            // refreshToken 저장 (토큰 갱신을 위해 필수)
-            if (data.data && data.data.refreshToken) {
-                localStorage.setItem('refreshToken', data.data.refreshToken);
-            }
-            // user_id 저장
+            // refreshToken은 HttpOnly 쿠키로 자동 저장됨 (백엔드 처리)
+
+            // 사용자 정보를 메모리에 저장
             if (data.data && data.data.id) {
-                localStorage.setItem('user_id', data.data.id);
-                localStorage.setItem('username', username);
-            }
-            if (data.data && data.data.name) {
-                localStorage.setItem('user_name', data.data.name);
-            }
-            // userType 저장 (BLIND, LOW_VISION, GENERAL)
-            const resolvedUserType = data?.data?.userType || data?.data?.user_type || data?.userType || data?.user_type;
-            if (resolvedUserType) {
-                localStorage.setItem('userType', String(resolvedUserType).trim().toUpperCase());
+                const resolvedUserType = data?.data?.userType || data?.data?.user_type || data?.userType || data?.user_type;
+                userManager.setUserInfo({
+                    user_id: data.data.id,
+                    username: username,
+                    user_name: data.data.name || null,
+                    userType: resolvedUserType ? String(resolvedUserType).trim().toUpperCase() : null
+                });
             }
 
             return data;
@@ -189,7 +187,7 @@ export const authAPI = {
 
     getUserProfile: async () => {
         try {
-            const token = localStorage.getItem('accessToken');
+            const token = tokenManager.getAccessToken();
 
             if (!token) {
                 throw new Error('로그인이 필요합니다');
@@ -300,18 +298,13 @@ export const authAPI = {
 
     refreshToken: async () => {
         try {
-            const refreshToken = localStorage.getItem('refreshToken');
-            if (!refreshToken) {
-                throw new Error('로그인 정보가 만료되었습니다. 다시 로그인해주세요.');
-            }
-
-
+            // refreshToken은 HttpOnly 쿠키로 자동 전송됨
             const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
                 method: 'POST',
+                credentials: 'include', // 쿠키 포함
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ refreshToken }),
             });
 
             const data = await response.json();
@@ -320,12 +313,11 @@ export const authAPI = {
                 throw new Error(data.message || '토큰 갱신에 실패했습니다.');
             }
 
+            // 새로운 accessToken을 메모리에 저장
             if (data.data && data.data.accessToken) {
-                localStorage.setItem('accessToken', data.data.accessToken);
+                tokenManager.setAccessToken(data.data.accessToken);
             }
-            if (data.data && data.data.refreshToken) {
-                localStorage.setItem('refreshToken', data.data.refreshToken);
-            }
+            // refreshToken은 백엔드에서 쿠키로 자동 갱신됨
 
             return data;
         } catch (error) {
@@ -336,7 +328,7 @@ export const authAPI = {
 
     logout: async () => {
         try {
-            const token = localStorage.getItem('accessToken');
+            const token = tokenManager.getAccessToken();
 
             if (!token) {
                 return { success: true };
@@ -344,6 +336,7 @@ export const authAPI = {
 
             const response = await fetch(`${API_BASE_URL}/auth/logout`, {
                 method: 'POST',
+                credentials: 'include', // 쿠키 포함
                 headers: {
                     'Authorization': `Bearer ${token}`,
                 }
@@ -371,14 +364,18 @@ export const authAPI = {
             console.error('Logout API Error:', error);
             throw error;
         } finally {
-            // localStorage 정리
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('refreshToken');
-            localStorage.removeItem('savedLoginId');
-            localStorage.removeItem('savedLoginId_C');
+            // 메모리에서 토큰과 사용자 정보 제거
+            tokenManager.clearAccessToken();
+            userManager.clearUserInfo();
+            // refreshToken은 백엔드에서 쿠키 삭제
+
+            // localStorage 정리 (savedLoginId는 유지 가능)
             localStorage.removeItem('savedLoginPassword');
             localStorage.removeItem('savedLoginPassword_C');
             localStorage.removeItem('userData');
+            // 기타 레거시 데이터 제거
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('refreshToken');
             localStorage.removeItem('user_id');
             localStorage.removeItem('username');
             localStorage.removeItem('user_name');
@@ -391,9 +388,10 @@ export const authAPI = {
 
     deleteAccount: async (password) => {
         try {
-            const token = localStorage.getItem('accessToken');
+            const token = tokenManager.getAccessToken();
             const response = await fetch(`${API_BASE_URL}/auth/delete-account`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json',
@@ -478,7 +476,7 @@ export const authAPI = {
     },
     getWelfareCard: async () => {
         try {
-            const token = localStorage.getItem('accessToken');
+            const token = tokenManager.getAccessToken();
             if (!token) {
                 throw new Error('로그인이 필요합니다.');
             }
@@ -512,7 +510,7 @@ export const authAPI = {
     },
     updateWelfareCard: async (welfareCard) => {
         try {
-            const token = localStorage.getItem('accessToken');
+            const token = tokenManager.getAccessToken();
             if (!token) {
                 throw new Error('로그인이 필요합니다.');
             }

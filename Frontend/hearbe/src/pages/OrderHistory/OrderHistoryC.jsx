@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { User, Store, Package, LogOut } from 'lucide-react';
 import { orderAPI } from '../../services/orderAPI';
 import { authAPI } from '../../services/authAPI';
+import { userManager } from '../../utils/userManager';
+import { tokenManager } from '../../utils/tokenManager';
 import '../MyPage/mypage-common.css';
 import './OrderHistoryC.css';
 import logoC from '../../assets/logoC.png';
@@ -15,9 +17,9 @@ const OrderHistoryC = ({ onHome }) => {
         email: '',
     });
 
-    // localStorage에서 사용자 정보 로드
+    // 메모리에서 사용자 정보 로드
     useEffect(() => {
-        const userName = localStorage.getItem('user_name');
+        const userName = userManager.getUserName();
         setUserData({
             name: userName || '회원',
             email: '',
@@ -74,9 +76,8 @@ const OrderHistoryC = ({ onHome }) => {
             navigate('/main');
         } catch (error) {
             console.error('Logout failed:', error);
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('user_id');
-            localStorage.removeItem('username');
+            tokenManager.clearAccessToken();
+            userManager.clearUserInfo();
             navigate('/main');
         }
     };

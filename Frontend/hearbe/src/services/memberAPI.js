@@ -2,10 +2,11 @@
 // A형과 C형에서 공통 사용
 
 import { apiClient, API_BASE_URL } from './apiClient.js';
+import { tokenManager } from '../utils/tokenManager.js';
 
 // Helper function to get auth token
 const getAuthToken = () => {
-    return localStorage.getItem('accessToken');
+    return tokenManager.getAccessToken();
 };
 
 // Helper function to get auth header

@@ -5,7 +5,7 @@ import { apiClient, API_BASE_URL } from './apiClient.js';
 
 // Helper function to get auth token
 const getAuthToken = () => {
-    return localStorage.getItem('accessToken');
+    return tokenManager.getAccessToken();
 };
 
 // Helper function to get auth header

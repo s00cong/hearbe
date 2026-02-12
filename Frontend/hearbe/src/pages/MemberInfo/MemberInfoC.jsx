@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { User, Mail, Lock, Store, ShieldCheck, LogOut } from 'lucide-react';
 import { memberAPI } from '../../services/memberAPI';
 import { authAPI } from '../../services/authAPI';
+import { userManager } from '../../utils/userManager';
+import { tokenManager } from '../../utils/tokenManager';
+import { cookieManager } from '../../utils/cookieManager';
 import Swal from 'sweetalert2';
 import '../MyPage/mypage-common.css';
 import './MemberInfoC.css';
@@ -37,7 +40,7 @@ const MemberInfoC = ({ onHome }) => {
                 const profileData = response.data || response;
 
                 setUserData({
-                    userId: localStorage.getItem('username') || '',
+                    userId: userManager.getUsername() || '',
                     userName: profileData.username || profileData.name || '',
                     email: profileData.email || '',
                     phone: profileData.phoneNumber || profileData.phone || '',
@@ -56,7 +59,7 @@ const MemberInfoC = ({ onHome }) => {
                 }
 
                 // Fallback logic
-                const storedUsername = localStorage.getItem('username');
+                const storedUsername = userManager.getUsername();
                 const storedUser = localStorage.getItem('user');
 
                 let fallbackData = {
@@ -157,6 +160,12 @@ const MemberInfoC = ({ onHome }) => {
         } catch (error) {
             console.error('Logout failed:', error);
         } finally {
+            // 메모리에서 토큰과 사용자 정보 제거
+            tokenManager.clearAccessToken();
+            userManager.clearUserInfo();
+            // 쿠키에서 savedLoginId_C 제거
+            cookieManager.deleteCookie('savedLoginId_C');
+            // 레거시 localStorage 제거
             localStorage.removeItem('accessToken');
             localStorage.removeItem('refreshToken');
             localStorage.removeItem('user');

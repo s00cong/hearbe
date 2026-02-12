@@ -1,3 +1,5 @@
+import { tokenManager } from '../utils/tokenManager.js';
+
 // API Base URL Configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -24,7 +26,11 @@ const processQueue = (error, token = null) => {
  */
 export const apiClient = async (url, options = {}) => {
     try {
-        const response = await fetch(url, options);
+        // Add credentials to support HttpOnly cookies
+        const response = await fetch(url, {
+            ...options,
+            credentials: 'include'
+        });
 
         // If not 401, return response as-is
         if (response.status !== 401) {
@@ -59,8 +65,8 @@ export const apiClient = async (url, options = {}) => {
             // Attempt to refresh token
             await authAPI.refreshToken();
 
-            // Get new token
-            const newToken = localStorage.getItem('accessToken');
+            // Get new token from memory
+            const newToken = tokenManager.getAccessToken();
 
             // Process queued requests
             processQueue(null, newToken);
@@ -85,9 +91,9 @@ export const apiClient = async (url, options = {}) => {
 
             console.error('❌ Token refresh failed. Redirecting to login...');
 
-            // Clear all tokens
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('refreshToken');
+            // Clear tokens from memory
+            tokenManager.clearAccessToken();
+            // refreshToken cookie will be cleared by backend
 
             // Redirect to login
             window.location.href = '/';

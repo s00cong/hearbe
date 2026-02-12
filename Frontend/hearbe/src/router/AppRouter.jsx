@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useRef } from 'react';
+import { tokenManager } from '../utils/tokenManager';
 
 import MainLanding from '../pages/Main/MainLanding';
 import BrandLanding from '../pages/Brand/BrandLanding';
@@ -50,7 +51,8 @@ function AppContent() {
 
   const handleModeSelect = (mode) => {
     setSelectedMode(mode);
-    const accessToken = localStorage.getItem('accessToken');
+    // 메모리에서 accessToken 확인
+    const accessToken = tokenManager.getAccessToken();
     if (mode === 'common') {
       navigate(accessToken ? '/C/mall' : '/C/login');
     } else if (mode === 'sharing') {

@@ -1,7 +1,8 @@
 import { API_BASE_URL } from '../config';
+import { tokenManager } from '../utils/tokenManager.js';
 
 const getAuthHeader = () => {
-    const token = localStorage.getItem('accessToken');
+    const token = tokenManager.getAccessToken();
     return token ? { 'Authorization': `Bearer ${token}` } : {};
 };
 

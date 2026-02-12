@@ -4,6 +4,8 @@ import Swal from 'sweetalert2';
 import { Eye, EyeOff, User, Lock, Check } from 'lucide-react';
 import logo from '../../assets/logoA.png';
 import { authAPI } from '../../services/authAPI';
+import { tokenManager } from '../../utils/tokenManager';
+import { cookieManager } from '../../utils/cookieManager';
 import { resolveMallRouteFromAuthResponse, resolveMallRouteFromStorage } from '../../utils/userTypeRoute';
 import './LoginB.css';
 
@@ -17,30 +19,31 @@ const LoginB = () => {
 
     useEffect(() => {
         const checkAutoLogin = async () => {
-            const accessToken = localStorage.getItem('accessToken');
-            const refreshToken = localStorage.getItem('refreshToken');
+            // 메모리에서 accessToken 확인
+            const accessToken = tokenManager.getAccessToken();
 
             if (accessToken) {
                 navigate(resolveMallRouteFromStorage('/B/mall'));
                 return;
             }
 
-            if (refreshToken) {
-                try {
-                    setIsLoading(true);
-                    await authAPI.refreshToken();
-                    navigate(resolveMallRouteFromStorage('/B/mall'));
-                    return;
-                } catch (error) {
-                    console.warn("Auto-login failed:", error);
-                    localStorage.removeItem('accessToken');
-                    localStorage.removeItem('refreshToken');
-                } finally {
-                    setIsLoading(false);
-                }
+            // refreshToken은 HttpOnly 쿠키로 존재하므로 직접 확인 불가
+            // 대신 토큰 갱신 API를 시도해보고 성공하면 로그인 상태
+            try {
+                setIsLoading(true);
+                await authAPI.refreshToken();
+                navigate(resolveMallRouteFromStorage('/B/mall'));
+                return;
+            } catch (error) {
+                // refreshToken도 없거나 만료됨 - 로그인 페이지 유지
+                console.warn("Auto-login failed:", error);
+                tokenManager.clearAccessToken();
+            } finally {
+                setIsLoading(false);
             }
 
-            const savedId = localStorage.getItem('savedLoginId');
+            // 3. 자동 로그인 실패 시 저장된 아이디만 불러오기 (쿠키에서)
+            const savedId = cookieManager.getCookie('savedLoginId');
             if (savedId) {
                 setId(savedId);
                 setRememberLogin(true);
@@ -73,11 +76,10 @@ const LoginB = () => {
 
             // 로그인 유지 체크 여부에 따라 처리
             if (rememberLogin) {
-                localStorage.setItem('savedLoginId', loginId);
+                cookieManager.setCookie('savedLoginId', loginId, 30); // 30일 동안 저장
             } else {
-                // 로그인 유지를 체크하지 않으면 아이디와 리프레시 토큰 모두 삭제 (철저한 보안)
-                localStorage.removeItem('savedLoginId');
-                localStorage.removeItem('refreshToken');
+                // 로그인 유지를 체크하지 않으면 아이디 삭제
+                cookieManager.deleteCookie('savedLoginId');
             }
 
             // 보안을 위해 기존 저장된 비밀번호 삭제 (있을 경우)
