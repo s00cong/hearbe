@@ -255,8 +255,19 @@ public class AuthService {
     /**
      * 로그아웃
      */
-    public void logout(Integer userId) {
-        refreshTokenRedisService.delete(userId);
+    @Transactional
+    public void logout(Integer userId, String refreshToken) {
+        if (userId != null) {
+            refreshTokenRedisService.delete(userId);
+            return;
+        }
+
+        if (refreshToken != null && !refreshToken.isBlank() && jwtTokenProvider.validateRefreshToken(refreshToken)) {
+            Integer refreshTokenUserId = jwtTokenProvider.getUserId(refreshToken);
+            if (refreshTokenUserId != null) {
+                refreshTokenRedisService.delete(refreshTokenUserId);
+            }
+        }
     }
 
     /**

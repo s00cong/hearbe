@@ -20,10 +20,14 @@ import com.ssafy.d108.backend.auth.service.AuthService;
 import com.ssafy.d108.backend.global.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -59,12 +63,12 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login(
             @Valid @RequestBody LoginRequest request,
-            jakarta.servlet.http.HttpServletResponse response) {
+            HttpServletResponse response) {
 
         LoginResponseWrapper wrapper = authService.login(request);
 
         // refreshToken을 HttpOnly 쿠키로 설정 (XSS 공격 방어)
-        jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("refreshToken", wrapper.getRefreshToken());
+        Cookie cookie = new Cookie("refreshToken", wrapper.getRefreshToken());
         cookie.setHttpOnly(true); // JavaScript 접근 차단
         cookie.setSecure(true); // HTTPS only (운영 환경)
         cookie.setPath("/");
@@ -83,7 +87,7 @@ public class AuthController {
     @PostMapping("/refresh")
     public ResponseEntity<ApiResponse<RefreshTokenResponse>> refresh(
             @org.springframework.web.bind.annotation.CookieValue(value = "refreshToken", required = false) String refreshToken,
-            jakarta.servlet.http.HttpServletResponse response) {
+            HttpServletResponse response) {
 
         if (refreshToken == null || refreshToken.isEmpty()) {
             throw new com.ssafy.d108.backend.global.exception.UnauthorizedException("인증 정보가 없습니다.");
@@ -92,7 +96,7 @@ public class AuthController {
         RefreshTokenResponse tokenResponse = authService.refreshToken(new RefreshTokenRequest(refreshToken));
 
         // 새 refreshToken을 HttpOnly 쿠키로 설정
-        jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("refreshToken",
+        Cookie cookie = new Cookie("refreshToken",
                 tokenResponse.getRefreshToken());
         cookie.setHttpOnly(true);
         cookie.setSecure(true);
@@ -130,7 +134,24 @@ public class AuthController {
      */
     @Operation(summary = "로그아웃", description = "로그아웃 처리 (추후 토큰 만료 로직 포함)")
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse<Void>> logout() {
+    public ResponseEntity<ApiResponse<Void>> logout(
+            @org.springframework.web.bind.annotation.CookieValue(value = "refreshToken", required = false) String refreshToken,
+            HttpServletResponse response) {
+        Integer userId = null;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.getDetails() instanceof Integer) {
+            userId = (Integer) authentication.getDetails();
+        }
+        authService.logout(userId, refreshToken);
+
+        Cookie deleteCookie = new Cookie("refreshToken", "");
+        deleteCookie.setHttpOnly(true);
+        deleteCookie.setSecure(true);
+        deleteCookie.setPath("/");
+        deleteCookie.setMaxAge(0);
+        deleteCookie.setAttribute("SameSite", "Strict");
+        response.addCookie(deleteCookie);
+
         return ResponseEntity.ok(ApiResponse.success(null, "로그아웃 되었습니다."));
     }
 
