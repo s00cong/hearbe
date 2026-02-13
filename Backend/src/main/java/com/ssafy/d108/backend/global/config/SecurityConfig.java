@@ -70,7 +70,8 @@ public class SecurityConfig {
                                 "/cart/**",
                                 "/wishlist/**",
                                 "/ws/**",
-                                "/sharing/**")
+                                "/sharing/**",
+                                "/actuator/**") // Prometheus 메트릭 엔드포인트
                         .permitAll()
 
                         // All other requests require authentication
