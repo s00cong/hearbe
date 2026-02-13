@@ -16,6 +16,6 @@ public class LoginResponse {
     private String name;
     private UserType userType;
     private String accessToken;
-    // refreshToken은 HttpOnly 쿠키로 전달되므로 응답 본문에서 제거
+    private String refreshToken; // 개발 환경에서 프론트엔드가 직접 쿠키에 저장하기 위해 포함
     private String message;
 }

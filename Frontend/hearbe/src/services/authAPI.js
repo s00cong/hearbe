@@ -166,7 +166,14 @@ export const authAPI = {
             if (data.data && data.data.accessToken) {
                 tokenManager.setAccessToken(data.data.accessToken);
             }
-            // refreshToken은 HttpOnly 쿠키로 자동 저장됨 (백엔드 처리)
+
+            // refreshToken을 쿠키에 저장 (백엔드의 Secure 쿠키가 HTTP에서 작동하지 않으므로)
+            if (data.data && data.data.refreshToken) {
+                // 14일 만료
+                const expires = new Date();
+                expires.setTime(expires.getTime() + 14 * 24 * 60 * 60 * 1000);
+                document.cookie = `refreshToken=${data.data.refreshToken};expires=${expires.toUTCString()};path=/;SameSite=Strict`;
+            }
 
             // 사용자 정보를 메모리에 저장
             if (data.data && data.data.id) {
@@ -299,13 +306,33 @@ export const authAPI = {
 
     refreshToken: async () => {
         try {
-            // refreshToken은 HttpOnly 쿠키로 자동 전송됨
+            // refreshToken을 쿠키에서 읽기
+            const getCookie = (name) => {
+                const nameEQ = name + "=";
+                const ca = document.cookie.split(';');
+                for (let i = 0; i < ca.length; i++) {
+                    let c = ca[i];
+                    while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                    if (c.indexOf(nameEQ) === 0) {
+                        return c.substring(nameEQ.length, c.length);
+                    }
+                }
+                return null;
+            };
+
+            const refreshToken = getCookie('refreshToken');
+
+            if (!refreshToken) {
+                throw new Error('인증 정보가 없습니다.');
+            }
+
             const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
                 method: 'POST',
                 credentials: 'include', // 쿠키 포함
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                body: JSON.stringify({ refreshToken }),
             });
 
             const data = await response.json();
@@ -318,7 +345,13 @@ export const authAPI = {
             if (data.data && data.data.accessToken) {
                 tokenManager.setAccessToken(data.data.accessToken);
             }
-            // refreshToken은 백엔드에서 쿠키로 자동 갱신됨
+
+            // 새로운 refreshToken을 쿠키에 저장
+            if (data.data && data.data.refreshToken) {
+                const expires = new Date();
+                expires.setTime(expires.getTime() + 14 * 24 * 60 * 60 * 1000);
+                document.cookie = `refreshToken=${data.data.refreshToken};expires=${expires.toUTCString()};path=/;SameSite=Strict`;
+            }
 
             // 사용자 정보도 복구 (프로필 API 호출)
             try {
@@ -395,7 +428,9 @@ export const authAPI = {
             // 메모리에서 토큰과 사용자 정보 제거
             tokenManager.clearAccessToken();
             userManager.clearUserInfo();
-            // refreshToken은 백엔드에서 쿠키 삭제
+
+            // refreshToken 쿠키 삭제
+            document.cookie = 'refreshToken=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;';
 
             // localStorage 정리 (savedLoginId는 유지 가능)
             localStorage.removeItem('savedLoginPassword');

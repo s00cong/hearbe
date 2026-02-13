@@ -211,7 +211,7 @@
     color: #141C29;
     border: none;
     border-radius: 12px;
-    font-size: 20px;
+    font-size: clamp(20px, 5vw, 28px);
     font-weight: 900;
     font-family: 'Pretendard', sans-serif;
     cursor: pointer;
@@ -331,7 +331,7 @@
     padding: 10px 20px;
     border: 2px solid #FFF064;
     border-radius: 10px;
-    font-size: 18px;
+    font-size: clamp(20px, 5vw, 28px);
     font-weight: 900;
     font-family: 'Pretendard', sans-serif;
     cursor: pointer;

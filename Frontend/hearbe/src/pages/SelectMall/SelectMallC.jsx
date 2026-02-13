@@ -21,9 +21,24 @@ const SelectMallC = ({ onBack, onHome, onCart, onMyPage, onSelectMall }) => {
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#7c3aed',
-            cancelButtonColor: '#d33',
-            confirmButtonText: '로그아웃',
-            cancelButtonText: '취소'
+            cancelButtonColor: '#1e293b',
+            confirmButtonText: '<span style="font-size: 24px; font-weight: 900;">로그아웃</span>',
+            cancelButtonText: '<span style="font-size: 24px; font-weight: 900;">취소</span>',
+            customClass: {
+                confirmButton: 'swal-logout-btn-large-c',
+                cancelButton: 'swal-logout-btn-large-c'
+            },
+            buttonsStyling: false,
+            didOpen: () => {
+                const confirmBtn = document.querySelector('.swal-logout-btn-large-c.swal2-confirm');
+                const cancelBtn = document.querySelector('.swal-logout-btn-large-c.swal2-cancel');
+                if (confirmBtn) {
+                    confirmBtn.style.cssText = 'background-color: #7c3aed; color: white; padding: 16px 40px; font-size: 24px; font-weight: 900; border-radius: 12px; border: none; cursor: pointer; min-width: 140px; margin: 0 8px;';
+                }
+                if (cancelBtn) {
+                    cancelBtn.style.cssText = 'background-color: #1e293b; color: white; padding: 16px 40px; font-size: 24px; font-weight: 900; border-radius: 12px; border: 2px solid #7c3aed; cursor: pointer; min-width: 140px; margin: 0 8px;';
+                }
+            }
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {

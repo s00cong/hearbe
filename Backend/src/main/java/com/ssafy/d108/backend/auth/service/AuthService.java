@@ -197,6 +197,7 @@ public class AuthService {
                 user.getName(),
                 user.getUserType(),
                 accessToken,
+                refreshToken,
                 "로그인 성공");
 
         // refreshToken은 Controller에서 HttpOnly 쿠키로 설정

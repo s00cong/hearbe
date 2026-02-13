@@ -32,9 +32,24 @@ const SelectMallB = () => {
             background: '#141C29',
             color: '#FFF064',
             confirmButtonColor: '#FFF064',
-            cancelButtonColor: 'transparent',
-            confirmButtonText: '<span style="color:#141C29">로그아웃</span>',
-            cancelButtonText: '<span style="color:#FFF064">취소</span>'
+            cancelButtonColor: '#141C29',
+            confirmButtonText: '<span style="color:#141C29; font-size: 24px; font-weight: 900;">로그아웃</span>',
+            cancelButtonText: '<span style="color:#FFF064; font-size: 24px; font-weight: 900;">취소</span>',
+            customClass: {
+                confirmButton: 'swal-logout-btn-large-b',
+                cancelButton: 'swal-logout-btn-large-b'
+            },
+            buttonsStyling: false,
+            didOpen: () => {
+                const confirmBtn = document.querySelector('.swal-logout-btn-large-b.swal2-confirm');
+                const cancelBtn = document.querySelector('.swal-logout-btn-large-b.swal2-cancel');
+                if (confirmBtn) {
+                    confirmBtn.style.cssText = 'background-color: #FFF064 !important; color: #141C29 !important; padding: 10px 25px !important; font-size: 32px !important; font-weight: 900 !important; border-radius: 12px !important; border: 3px solid #FFF064 !important; border-width: 3px !important; border-style: solid !important; border-color: #FFF064 !important; cursor: pointer !important; min-width: 140px !important; margin: 0 5px !important;';
+                }
+                if (cancelBtn) {
+                    cancelBtn.style.cssText = 'background-color: #131520 !important; color: #FFF064 !important; padding: 10px 25px !important; font-size: 32px !important; font-weight: 900 !important; border-radius: 12px !important; border: 3px solid #FFF064 !important; border-width: 3px !important; border-style: solid !important; border-color: #FFF064 !important; cursor: pointer !important; min-width: 140px !important; margin: 0 5px !important;';
+                }
+            }
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {

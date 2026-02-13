@@ -255,7 +255,7 @@
     background-color: #FFF064;
     color: #171C28;
     border: clamp(2px, 0.4vw, 3px) solid #FFF064;
-    border-radius: clamp(6px, 1.5vw, 10px);
+    border-radius: clamp(10px, 2vw, 14px);
     font-size: clamp(20px, 5vw, 28px);
     font-weight: 900;
     cursor: pointer;

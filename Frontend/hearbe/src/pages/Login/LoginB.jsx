@@ -7,6 +7,7 @@ import { authAPI } from '../../services/authAPI';
 import { tokenManager } from '../../utils/tokenManager';
 import { cookieManager } from '../../utils/cookieManager';
 import { resolveMallRouteFromAuthResponse, resolveMallRouteFromStorage } from '../../utils/userTypeRoute';
+import { encrypt, decrypt } from '../../utils/encryption';
 import './LoginB.css';
 
 const LoginB = () => {
@@ -45,10 +46,19 @@ const LoginB = () => {
                 setIsLoading(false);
             }
 
-            // 3. 자동 로그인 실패 시 저장된 아이디만 불러오기 (쿠키에서)
-            const savedId = cookieManager.getCookie('HBID');
-            if (savedId) {
-                setId(savedId);
+            // 3. 자동 로그인 실패 시 저장된 아이디와 비밀번호 불러오기 (쿠키에서)
+            const encryptedId = cookieManager.getCookie('HBID');
+            const encryptedPw = cookieManager.getCookie('HBPW');
+
+            if (encryptedId) {
+                const decryptedId = decrypt(encryptedId);
+                setId(decryptedId);
+                setRememberLogin(true);
+            }
+            if (encryptedPw) {
+                const decryptedPw = decrypt(encryptedPw);
+                // 저장된 비밀번호를 마스킹 처리하여 표시
+                setPassword('●'.repeat(decryptedPw.length));
                 setRememberLogin(true);
             }
         };
@@ -73,16 +83,30 @@ const LoginB = () => {
             return;
         }
 
+        // 마스킹된 비밀번호인 경우 실제 비밀번호를 쿠키에서 가져옴
+        let actualPassword = loginPassword;
+        if (loginPassword.includes('●')) {
+            const encryptedPw = cookieManager.getCookie('HBPW');
+            if (encryptedPw) {
+                actualPassword = decrypt(encryptedPw);
+            }
+        }
+
         setIsLoading(true);
         try {
-            const response = await authAPI.login(loginId, loginPassword);
+            const response = await authAPI.login(loginId, actualPassword);
 
             // 로그인 유지 체크 여부에 따라 처리
             if (rememberLogin) {
-                cookieManager.setCookie('HBID', loginId, 30); // 30일 동안 저장
+                // 아이디와 비밀번호를 암호화하여 저장
+                const encryptedId = encrypt(loginId);
+                const encryptedPw = encrypt(actualPassword);
+                cookieManager.setCookie('HBID', encryptedId, 30); // 30일 동안 저장
+                cookieManager.setCookie('HBPW', encryptedPw, 30); // 비밀번호도 30일 동안 저장
             } else {
-                // 로그인 유지를 체크하지 않으면 아이디 삭제
+                // 로그인 유지를 체크하지 않으면 아이디와 비밀번호 삭제
                 cookieManager.deleteCookie('HBID');
+                cookieManager.deleteCookie('HBPW');
             }
 
             // 보안을 위해 기존 저장된 비밀번호 삭제 (있을 경우)
