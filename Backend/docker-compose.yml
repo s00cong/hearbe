@@ -22,7 +22,7 @@ services:
     env_file:
       - .env
     ports:
-      - "3306:3306"
+      - "3307:3306"  # 로컬 MySQL과 충돌 방지
     volumes:
       - mariadb_data:/var/lib/mysql
   hearbe-phpmyadmin:
@@ -90,8 +90,24 @@ services:
       - loki
     restart: unless-stopped
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: hearbe-prometheus
+    ports:
+      - "8090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+    depends_on:
+      - hearbe-backend
+    restart: unless-stopped
+
 volumes:
   mariadb_data:
   redis_data:
   loki_data:
   grafana_data:
+  prometheus_data:
